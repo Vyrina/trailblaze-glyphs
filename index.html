@@ -2,10 +2,13 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="color-scheme" content="light dark">
+    <meta name="text-scale" content="scale">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Trailblaze Glyphs | Honkai: Star Rail Font Translator</title>
     <meta name="description" content="In-game font translator and glyph image generator for Honkai: Star Rail. Translate Latin to Jarilo-VI, Xianzhou, Penacony, and Amphoreus scripts.">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#18181a" media="(prefers-color-scheme: dark)">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://vyrina.github.io/trailblaze-glyphs/">
 
@@ -25,86 +28,30 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" href="assets/fonts/jarilo.ttf" as="font" type="font/ttf" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=1.7.0">
+    <link rel="stylesheet" href="style.css?v=1.8.0">
 </head>
 <body>
 
+    <a class="skip-link" href="#source-title">Skip to translator</a>
+
     <div class="studio-app">
 
-        <aside class="studio-sidebar">
-            <div class="sidebar-brand">
-                <div class="brand-title">Trailblaze Glyphs</div>
-                <div class="brand-tag">Translation Workbench</div>
-            </div>
-
-            <div class="sidebar-section">
-                <div class="sidebar-label">Writing System</div>
-                <nav class="script-vertical-nav">
-                    <button class="script-btn active" data-script="jarilo" type="button">
-                        <img src="assets/icons/jarilo.webp" alt="" class="script-icon">
-                        <div class="script-meta">
-                            <span class="script-name">Jarilo-VI</span>
-                            <span class="script-sub">1st World · Belobog</span>
-                        </div>
-                    </button>
-                    <button class="script-btn" data-script="xianzhou" type="button">
-                        <img src="assets/icons/xianzhou.png" alt="" class="script-icon">
-                        <div class="script-meta">
-                            <span class="script-name">Xianzhou</span>
-                            <span class="script-sub">2nd World · Luofu</span>
-                        </div>
-                    </button>
-                    <button class="script-btn" data-script="penacony" type="button">
-                        <img src="assets/icons/penacony.webp" alt="" class="script-icon">
-                        <div class="script-meta">
-                            <span class="script-name">Penacony</span>
-                            <span class="script-sub">3rd World · Dreamscape</span>
-                        </div>
-                    </button>
-                    <button class="script-btn" data-script="amphoreus" type="button">
-                        <img src="assets/icons/amphoreus.webp" alt="" class="script-icon">
-                        <div class="script-meta">
-                            <span class="script-name">Amphoreus</span>
-                            <span class="script-sub">4th World · Eternal Realm</span>
-                        </div>
-                    </button>
-                </nav>
-            </div>
-
-            <div class="sidebar-section flex-grow">
-                <div class="sidebar-label-row">
-                    <span class="sidebar-label">Glyph Index</span>
-                    <div class="glyph-tab-group">
-                        <button class="glyph-tab-btn active" data-tab="upper" type="button">A-Z</button>
-                        <button class="glyph-tab-btn" data-tab="lower" type="button">a-z</button>
-                        <button class="glyph-tab-btn" data-tab="num" type="button">0-9</button>
-                    </div>
-                </div>
-                <div class="sidebar-glyph-matrix" id="charmap-grid"></div>
-            </div>
-
-            <div class="sidebar-footer">
-                <a href="https://github.com/Vyrina/trailblaze-glyphs" target="_blank" rel="noopener" class="repo-link">
-                    <svg class="repo-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-                    <span>GitHub Repository ↗</span>
-                </a>
-            </div>
-        </aside>
-
         <main class="studio-workbench">
+            <h1 class="visually-hidden">Trailblaze Glyphs: Honkai: Star Rail script translator</h1>
 
             <!-- Mobile Translator Bar -->
             <div class="mobile-script-bar mobile-only">
-                <button class="mobile-lang-pill" id="mobile-source-pill" type="button" aria-label="Source language">
+                <button class="mobile-lang-pill" id="mobile-source-pill" type="button">
                     <span id="mobile-source-label">Latin</span>
-                    <svg class="select-chevron" id="source-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                    <svg class="select-chevron" id="source-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;" aria-hidden="true">
                         <path d="m6 9 6 6 6-6"/>
                     </svg>
                 </button>
 
                 <button class="btn-swap-pill" id="btn-swap-mobile" type="button" aria-label="Swap translation direction">
-                    <svg class="lucide-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="lucide-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m16 3 4 4-4 4"/>
                         <path d="M20 7H4"/>
                         <path d="m8 21-4-4 4-4"/>
@@ -112,21 +59,21 @@
                     </svg>
                 </button>
 
-                <button class="mobile-lang-pill select-pill" id="mobile-target-pill" type="button" aria-label="Target script">
+                <button class="mobile-lang-pill select-pill" id="mobile-target-pill" type="button" aria-haspopup="dialog">
                     <span id="mobile-target-label">Jarilo-VI</span>
-                    <svg class="select-chevron" id="target-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="select-chevron" id="target-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m6 9 6 6 6-6"/>
                     </svg>
                 </button>
             </div>
 
             <!-- Desktop Workbench Header -->
-            <header class="workbench-bar desktop-only">
+            <div class="workbench-bar desktop-only" role="group" aria-label="Translation controls">
                 <div class="bar-left">
                     <span class="active-badge" id="active-badge">Jarilo-VI</span>
                     <span class="direction-badge" id="direction-badge">Latin → Jarilo-VI</span>
                     <button class="btn-pill outline" id="btn-swap" type="button" title="Swap translation direction (Ctrl+Shift+S)">
-                        <svg class="btn-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg class="btn-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="m16 3 4 4-4 4"/>
                             <path d="M20 7H4"/>
                             <path d="m8 21-4-4 4-4"/>
@@ -138,184 +85,253 @@
 
                 <div class="bar-right">
                     <div class="size-control">
-                        <span class="size-label">Size</span>
+                        <label class="size-label" for="size-slider">Size</label>
                         <input type="range" id="size-slider" min="16" max="120" value="18">
                         <span class="size-value" id="size-value">18px</span>
                     </div>
-                    <div class="preset-group">
-                        <button class="preset-btn" data-size="18" type="button">18</button>
-                        <button class="preset-btn" data-size="24" type="button">24</button>
-                        <button class="preset-btn" data-size="36" type="button">36</button>
-                        <button class="preset-btn" data-size="48" type="button">48</button>
+                    <div class="preset-group" role="group" aria-label="Size presets">
+                        <button class="preset-btn" data-size="18" type="button" aria-pressed="true">18</button>
+                        <button class="preset-btn" data-size="24" type="button" aria-pressed="false">24</button>
+                        <button class="preset-btn" data-size="36" type="button" aria-pressed="false">36</button>
+                        <button class="preset-btn" data-size="48" type="button" aria-pressed="false">48</button>
                     </div>
                     <button class="btn-pill outline" id="btn-clear" type="button" title="Clear input (Esc)">Clear</button>
-                    <button class="btn-pill filled" id="btn-copy-png" type="button" title="Copy 2x PNG image to clipboard (Ctrl+Shift+C)">Copy PNG</button>
+                    <button class="btn-pill filled" id="btn-copy-png" type="button" title="Copy 2x PNG image to clipboard (Ctrl+Shift+C)">
+                        <svg class="btn-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                        </svg>
+                        <span>Copy PNG</span>
+                    </button>
                 </div>
-            </header>
+            </div>
 
             <div class="workbench-stage">
 
                 <!-- Source Pane -->
-                <div class="stage-pane" id="source-pane">
+                <section class="stage-pane" id="source-pane" aria-labelledby="source-title">
                     <div class="pane-header">
                         <div class="pane-header-left">
-                            <span class="pane-label" id="source-title">Source (Latin)</span>
+                            <h2 class="pane-label" id="source-title" tabindex="-1">Source (Latin)</h2>
                             <span class="pane-hint" id="text-counter">0 chars · 0 words</span>
                         </div>
                         <button class="pane-action-btn mobile-only" id="btn-clear-mobile" type="button">Clear</button>
                     </div>
                     <div class="source-wrap" id="source-wrap">
-                        <textarea id="input-text" class="stage-input" placeholder="Type text here..." spellcheck="false" autofocus></textarea>
-                        <button class="scan-trigger" id="btn-scan" type="button" title="Decode glyph image">
-                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                        <textarea id="input-text" class="stage-input" placeholder="Type text here..." spellcheck="false" autofocus aria-labelledby="source-title"></textarea>
+                        <button class="scan-trigger" id="btn-scan" type="button" title="Decode glyph image" aria-label="Decode a glyph image">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
                         </button>
                         <input type="file" id="file-input" accept="image/*" hidden>
                     </div>
                     <div class="decode-card" id="decode-card">
                         <div class="decode-card-header">
-                            <span class="decode-script-badge" id="decode-script"></span>
+                            <button class="decode-script-badge" id="decode-script" type="button" disabled></button>
                             <span class="decode-confidence" id="decode-confidence"></span>
                             <span class="decode-spacer"></span>
-                            <div class="decode-views">
-                                <button class="decode-view-btn active" data-view="translated" type="button">Translated</button>
-                                <button class="decode-view-btn" data-view="lines" type="button">Lines</button>
+                            <div class="decode-views" role="group" aria-label="Preview mode">
+                                <button class="decode-view-btn" data-view="translated" type="button" aria-pressed="true">Translated</button>
+                                <button class="decode-view-btn" data-view="lines" type="button" aria-pressed="false">Lines</button>
                             </div>
-                            <button class="decode-dismiss decode-save" id="decode-save" type="button" title="Save as PNG">
-                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+                            <button class="decode-dismiss decode-enlarge" id="decode-enlarge" type="button" title="Enlarge preview" aria-label="Enlarge preview">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/></svg>
                             </button>
-                            <button class="decode-dismiss" id="decode-dismiss" type="button" title="Back to text input">
-                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                            <button class="decode-dismiss decode-save" id="decode-save" type="button" title="Save as PNG" aria-label="Save as PNG">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+                            </button>
+                            <button class="decode-dismiss" id="decode-dismiss" type="button" title="Back to text input" aria-label="Back to text input">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                             </button>
                         </div>
                         <div class="decode-preview">
-                            <img id="decode-thumb" alt="">
+                            <img id="decode-thumb" alt="Uploaded glyph image">
                         </div>
                     </div>
-                    <div class="sample-quotes" id="sample-quotes">
-                        <button class="sample-btn" data-quote="May This Journey Lead Us Starward" type="button">
-                            <svg class="sample-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
-                            </svg>
+                    <div class="sample-quotes" id="sample-quotes" role="group" aria-label="Sample quotes">
+                        <button class="sample-btn" data-quote="May This Journey Lead Us Starward" type="button" aria-label="Use sample: May This Journey Lead Us Starward">
                             <span>"May This Journey..."</span>
                         </button>
-                        <button class="sample-btn" data-quote="Rules Are Made to Be Broken" type="button">
-                            <svg class="sample-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
-                            </svg>
+                        <button class="sample-btn" data-quote="Rules Are Made to Be Broken" type="button" aria-label="Use sample: Rules Are Made to Be Broken">
                             <span>"Rules Are Made..."</span>
                         </button>
-                        <button class="sample-btn" data-quote="Reach the ending of the story in your own way" type="button">
-                            <svg class="sample-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
-                            </svg>
-                            <span>"Reach the ending..."</span>
+                        <button class="sample-btn" data-quote="Reach the Ending of the Story in Your Own Way" type="button" aria-label="Use sample: Reach the Ending of the Story in Your Own Way">
+                            <span>"Reach the Ending..."</span>
                         </button>
                     </div>
-                </div>
+                </section>
 
                 <!-- Output Pane -->
-                <div class="stage-pane">
+                <section class="stage-pane" aria-labelledby="target-title">
                     <div class="pane-header">
-                        <span class="pane-label" id="target-title">Output (Jarilo-VI)</span>
+                        <h2 class="pane-label" id="target-title">Output (Jarilo-VI)</h2>
                         <div class="pane-header-right mobile-only">
-                            <div class="preset-group mobile-preset-group">
-                                <button class="preset-btn" data-size="18" type="button">18</button>
-                                <button class="preset-btn" data-size="24" type="button">24</button>
-                                <button class="preset-btn" data-size="32" type="button">32</button>
+                            <div class="preset-group mobile-preset-group" role="group" aria-label="Size presets">
+                                <button class="preset-btn" data-size="18" type="button" aria-pressed="true">18</button>
+                                <button class="preset-btn" data-size="24" type="button" aria-pressed="false">24</button>
+                                <button class="preset-btn" data-size="32" type="button" aria-pressed="false">32</button>
                             </div>
                             <button class="btn-pill filled" id="btn-copy-png-mobile" type="button">Copy PNG</button>
                         </div>
                     </div>
-                    <div id="output-text" class="stage-output placeholder">Translated glyphs appear here</div>
-                </div>
+                    <div id="output-text" class="stage-output placeholder" role="textbox" aria-readonly="true" aria-multiline="true" aria-labelledby="target-title" tabindex="0">Translated glyphs appear here</div>
+                </section>
 
             </div>
 
         </main>
 
+        <aside class="studio-sidebar" aria-label="Writing systems and glyph index">
+            <div class="sidebar-brand">
+                <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.4 12H22.3Q22.4 12 22.4 12.1V15.5H22.3Q21.9 14.9 21.6 14.7H19.6V35.4Q20.1 36 20.4 36V36.1H16.2V36Q16.6 36 16.9 35.5V14.7H13.1V35.4Q13.6 36 13.9 36V36.1H9.7V36Q10.1 36 10.3 35.5V14.7H8.1Q7.8 14.9 7.4 15.5H7.3V12.1Q7.3 12 7.4 12ZM34.1 11.9H37.7Q38.7 11.9 40.7 11.9V12Q40.3 12 39.9 12.9Q39.9 18.1 39.9 23.8Q39.9 30 39.9 34.7Q39.9 35.8 40.5 36Q40.5 36 40.6 36V36.1Q37.3 36.1 35.6 36.1H29.1Q27.4 36.1 24.1 36.1V36Q24.4 36 24.8 35.1Q24.8 29.7 25.9 27.5Q27.3 24.1 31.6 22.1Q34.3 21 37.2 21V20.9Q37.2 18.9 37.2 17.9Q37.2 16.8 37.2 14.8V14.6H37.2Q35.3 14.6 34.5 14.6Q33.5 14.6 31.6 14.6Q30.2 14.8 30.2 15.7Q30.2 15.8 30.2 15.8Q30.2 16.4 30.6 16.8V16.8Q30.6 17 29.8 17.2Q28.1 17.2 28.1 15.4Q28.1 13.6 30.3 12.1Q30.8 12 30.8 11.9Q32.9 11.9 34.1 11.9ZM27.5 32.7 27.6 33V33.3Q27.6 33.4 27.7 33.4Q30.9 33.4 32.4 33.4Q34 33.4 37.1 33.4H37.2V33.1Q37.2 30 37.3 28.7Q37.2 27.2 37.2 24.3V24L36.4 23.9Q32 23.9 29.1 27.3Q28 28.9 27.7 31.2Q27.6 31.6 27.5 32.7Z"/></svg>
+                <div class="brand-text">
+                    <p class="brand-title">Trailblaze Glyphs</p>
+                    <p class="brand-tag">Translation Workbench</p>
+                </div>
+            </div>
+
+            <section class="sidebar-section" aria-labelledby="script-heading">
+                <h2 class="sidebar-label" id="script-heading">Writing System</h2>
+                <div class="script-vertical-nav" role="group" aria-labelledby="script-heading">
+                    <button class="script-btn" data-script="jarilo" type="button" aria-pressed="true">
+                        <img src="assets/icons/jarilo.webp" alt="" class="script-icon" width="32" height="32">
+                        <span class="script-meta">
+                            <span class="script-name">Jarilo-VI</span>
+                            <span class="script-sub">1st World · Belobog</span>
+                        </span>
+                        <svg class="script-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    </button>
+                    <button class="script-btn" data-script="xianzhou" type="button" aria-pressed="false">
+                        <img src="assets/icons/xianzhou.png" alt="" class="script-icon" width="32" height="32">
+                        <span class="script-meta">
+                            <span class="script-name">Xianzhou</span>
+                            <span class="script-sub">2nd World · Luofu</span>
+                        </span>
+                        <svg class="script-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    </button>
+                    <button class="script-btn" data-script="penacony" type="button" aria-pressed="false">
+                        <img src="assets/icons/penacony.webp" alt="" class="script-icon" width="32" height="32">
+                        <span class="script-meta">
+                            <span class="script-name">Penacony</span>
+                            <span class="script-sub">3rd World · Dreamscape</span>
+                        </span>
+                        <svg class="script-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    </button>
+                    <button class="script-btn" data-script="amphoreus" type="button" aria-pressed="false">
+                        <img src="assets/icons/amphoreus.webp" alt="" class="script-icon" width="32" height="32">
+                        <span class="script-meta">
+                            <span class="script-name">Amphoreus</span>
+                            <span class="script-sub">4th World · Eternal Realm</span>
+                        </span>
+                        <svg class="script-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    </button>
+                </div>
+            </section>
+
+            <section class="sidebar-section flex-grow" aria-labelledby="glyph-heading">
+                <div class="sidebar-label-row">
+                    <h2 class="sidebar-label" id="glyph-heading">Glyph Index</h2>
+                    <div class="glyph-tab-group" role="group" aria-label="Character set">
+                        <button class="glyph-tab-btn" data-tab="upper" type="button" aria-pressed="true">A-Z</button>
+                        <button class="glyph-tab-btn" data-tab="lower" type="button" aria-pressed="false">a-z</button>
+                        <button class="glyph-tab-btn" data-tab="num" type="button" aria-pressed="false">0-9</button>
+                    </div>
+                </div>
+                <div class="sidebar-glyph-matrix" id="charmap-grid" role="group" aria-labelledby="glyph-heading"></div>
+            </section>
+
+            <div class="sidebar-footer">
+                <a href="https://github.com/Vyrina/trailblaze-glyphs" target="_blank" rel="noopener" class="repo-link">
+                    <svg class="repo-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    <span>GitHub Repository</span>
+                    <span aria-hidden="true">↗</span>
+                    <span class="visually-hidden">(opens in a new tab)</span>
+                </a>
+            </div>
+        </aside>
+
     </div>
 
     <!-- Custom Script Selection Sheet / Modal -->
-    <div id="script-modal" class="script-modal-backdrop" aria-hidden="true">
-        <div class="script-modal-sheet">
-            <div class="modal-handle"></div>
-            <div class="modal-header">
-                <span class="modal-title">Select Writing System</span>
-                <button class="modal-close" id="btn-close-modal" type="button" aria-label="Close">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M18 6 6 18"/>
-                        <path d="m6 6 12 12"/>
-                    </svg>
-                </button>
-            </div>
-            <div class="modal-options">
-                <button class="modal-opt-btn active" data-script="jarilo" type="button">
-                    <img src="assets/icons/jarilo.webp" alt="" class="modal-opt-icon">
-                    <div class="modal-opt-meta">
-                        <span class="modal-opt-name">Jarilo-VI</span>
-                        <span class="modal-opt-sub">1st World · Belobog</span>
-                    </div>
-                    <svg class="modal-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M20 6 9 17l-5-5"/>
-                    </svg>
-                </button>
-                <button class="modal-opt-btn" data-script="xianzhou" type="button">
-                    <img src="assets/icons/xianzhou.png" alt="" class="modal-opt-icon">
-                    <div class="modal-opt-meta">
-                        <span class="modal-opt-name">Xianzhou</span>
-                        <span class="modal-opt-sub">2nd World · Luofu</span>
-                    </div>
-                    <svg class="modal-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M20 6 9 17l-5-5"/>
-                    </svg>
-                </button>
-                <button class="modal-opt-btn" data-script="penacony" type="button">
-                    <img src="assets/icons/penacony.webp" alt="" class="modal-opt-icon">
-                    <div class="modal-opt-meta">
-                        <span class="modal-opt-name">Penacony</span>
-                        <span class="modal-opt-sub">3rd World · Dreamscape</span>
-                    </div>
-                    <svg class="modal-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M20 6 9 17l-5-5"/>
-                    </svg>
-                </button>
-                <button class="modal-opt-btn" data-script="amphoreus" type="button">
-                    <img src="assets/icons/amphoreus.webp" alt="" class="modal-opt-icon">
-                    <div class="modal-opt-meta">
-                        <span class="modal-opt-name">Amphoreus</span>
-                        <span class="modal-opt-sub">4th World · Eternal Realm</span>
-                    </div>
-                    <svg class="modal-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M20 6 9 17l-5-5"/>
-                    </svg>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Image Viewer -->
-    <div id="viewer" class="viewer" role="dialog" aria-modal="true" aria-hidden="true">
-        <div class="viewer-bar">
-            <div class="decode-views">
-                <button class="decode-view-btn active" data-view="translated" type="button">Translated</button>
-                <button class="decode-view-btn" data-view="lines" type="button">Lines</button>
-            </div>
-            <button class="viewer-toggle active" id="viewer-boxes" type="button">Boxes</button>
-            <span class="decode-spacer"></span>
-            <button class="btn-pill filled" id="viewer-save" type="button">Save PNG</button>
-            <button class="decode-dismiss viewer-close" id="viewer-close" type="button" aria-label="Close">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    <dialog id="script-modal" class="script-modal" closedby="any" aria-labelledby="script-modal-title">
+        <div class="modal-handle" aria-hidden="true"></div>
+        <div class="modal-header">
+            <h1 class="modal-title" id="script-modal-title">Select Writing System</h1>
+            <button class="modal-close" id="btn-close-modal" type="button" aria-label="Close">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 6 6 18"/>
+                    <path d="m6 6 12 12"/>
+                </svg>
             </button>
         </div>
-        <div class="viewer-body" id="viewer-body">
-            <img id="viewer-img" alt="">
+        <div class="modal-options">
+            <button class="modal-opt-btn" data-script="jarilo" type="button" aria-pressed="true">
+                <img src="assets/icons/jarilo.webp" alt="" class="modal-opt-icon" width="32" height="32">
+                <span class="modal-opt-meta">
+                    <span class="modal-opt-name">Jarilo-VI</span>
+                    <span class="modal-opt-sub">1st World · Belobog</span>
+                </span>
+                <svg class="modal-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5"/>
+                </svg>
+            </button>
+            <button class="modal-opt-btn" data-script="xianzhou" type="button" aria-pressed="false">
+                <img src="assets/icons/xianzhou.png" alt="" class="modal-opt-icon" width="32" height="32">
+                <span class="modal-opt-meta">
+                    <span class="modal-opt-name">Xianzhou</span>
+                    <span class="modal-opt-sub">2nd World · Luofu</span>
+                </span>
+                <svg class="modal-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5"/>
+                </svg>
+            </button>
+            <button class="modal-opt-btn" data-script="penacony" type="button" aria-pressed="false">
+                <img src="assets/icons/penacony.webp" alt="" class="modal-opt-icon" width="32" height="32">
+                <span class="modal-opt-meta">
+                    <span class="modal-opt-name">Penacony</span>
+                    <span class="modal-opt-sub">3rd World · Dreamscape</span>
+                </span>
+                <svg class="modal-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5"/>
+                </svg>
+            </button>
+            <button class="modal-opt-btn" data-script="amphoreus" type="button" aria-pressed="false">
+                <img src="assets/icons/amphoreus.webp" alt="" class="modal-opt-icon" width="32" height="32">
+                <span class="modal-opt-meta">
+                    <span class="modal-opt-name">Amphoreus</span>
+                    <span class="modal-opt-sub">4th World · Eternal Realm</span>
+                </span>
+                <svg class="modal-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5"/>
+                </svg>
+            </button>
         </div>
-    </div>
+    </dialog>
 
-    <div id="toast" class="toast">Copied!</div>
+    <!-- Image Viewer -->
+    <dialog id="viewer" class="viewer" aria-label="Glyph image preview">
+        <div class="viewer-bar">
+            <div class="decode-views" role="group" aria-label="Preview mode">
+                <button class="decode-view-btn" data-view="translated" type="button" aria-pressed="true">Translated</button>
+                <button class="decode-view-btn" data-view="lines" type="button" aria-pressed="false">Lines</button>
+            </div>
+            <button class="viewer-toggle" id="viewer-boxes" type="button" aria-pressed="true">Boxes</button>
+            <button class="viewer-toggle" id="viewer-zoom" type="button" aria-pressed="false">Zoom</button>
+            <span class="decode-spacer"></span>
+            <button class="btn-pill filled" id="viewer-save" type="button">Save PNG</button>
+            <button class="decode-dismiss viewer-close" id="viewer-close" type="button" aria-label="Close preview">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+        </div>
+        <div class="viewer-body" id="viewer-body" role="region" aria-label="Image preview" tabindex="0">
+            <img id="viewer-img" alt="Preview of the decoded glyph image">
+        </div>
+    </dialog>
+
+    <div id="toast" class="toast" aria-hidden="true">Copied!</div>
+    <div id="sr-status" class="visually-hidden" role="status"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.wasm.min.js"></script>
     <script src="detector.js?v=1.7.1"></script>
-    <script src="app.js?v=1.7.1"></script>
+    <script src="app.js?v=1.8.0"></script>
 </body>
 </html>

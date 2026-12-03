@@ -14,6 +14,8 @@ A browser workbench to translate Latin text into *Honkai: Star Rail* in-game scr
 - **Retina PNG export**: Renders text at 2x resolution and copies directly to clipboard for design workflows.
 - **Interactive character index**: Quick character map sidebar with click-to-insert.
 - **Dynamic scaling**: Font size adjustment (16px–120px) with quick presets.
+- **Light and dark theme**: Follows your system setting.
+- **Keyboard and screen reader friendly**: Labelled controls, skip link and visible focus.
 - **Keyboard shortcuts**:
   - `Ctrl + Shift + S` / `Cmd + Shift + S`: Swap translation direction
   - `Ctrl + Shift + C` / `Cmd + Shift + C`: Copy PNG image to clipboard

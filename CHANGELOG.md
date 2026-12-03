@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - Dec 3, 2026
+
+### Added
+- Dark theme that follows the system setting
+- Logo made from the Jarilo-VI T and G glyphs
+- Skip link and screen reader announcements (insert, copy, decode)
+- Hint when changing script, swapping or copying PNG while an image is loaded
+- Zoom button in the preview and Enlarge button on the decode card
+- Visible keyboard focus ring
+- Reduced motion and high contrast mode support
+
+### Changed
+- Redesign the interface (new colors, type, spacing, cards and pill controls)
+- Remove the green accent and the sparkle icon on sample quotes
+- Use native dialogs for the script picker and the preview
+- Make glyph index cells buttons so they work with the keyboard
+- Use aria-pressed on toggle buttons instead of a CSS class
+- Use rem for font sizes and breakpoints
+- Use dvh instead of vh for the app height
+- Group styles in cascade layers
+- Style the size slider with a filled track
+- Disable the script pills and decode badge when there is nothing to switch to
+- Match the mobile browser bar color to the theme
+
+### Fixed
+- Fix glyph index scrollbar on 320px screens
+- Fix third sample quote capitalization
+
 ## [1.7.1] - Oct 15, 2026
 
 ### Changed

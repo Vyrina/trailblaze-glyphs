@@ -33,6 +33,19 @@ const sourcePane = $('source-pane');
 const sourceWrap = $('source-wrap');
 const fileInput = $('file-input');
 const viewer = $('viewer');
+const srStatus = $('sr-status');
+let srTimer = null;
+
+function announce(msg) {
+    if (!srStatus) return;
+    clearTimeout(srTimer);
+    srStatus.textContent = '';
+    // a tick later, so a repeated message is read again
+    srTimer = setTimeout(() => {
+        srStatus.textContent = msg;
+        srTimer = setTimeout(() => { srStatus.textContent = ''; }, 4000);
+    }, 50);
+}
 
 function setScript(key) {
     if (!SCRIPTS[key] || decoding) return;
@@ -40,7 +53,7 @@ function setScript(key) {
     const cfg = SCRIPTS[key];
 
     document.querySelectorAll('.script-btn, .modal-opt-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.script === key);
+        btn.setAttribute('aria-pressed', String(btn.dataset.script === key));
     });
 
     const activeBadge = $('active-badge');
@@ -51,6 +64,19 @@ function setScript(key) {
     updateUI(cfg);
     buildCharmap(cfg);
     render();
+}
+
+function setPickerPill(pill, isPicker, scriptName) {
+    if (!pill) return;
+    pill.classList.toggle('select-pill', isPicker);
+    pill.disabled = !isPicker;
+    if (isPicker) {
+        pill.setAttribute('aria-haspopup', 'dialog');
+        pill.setAttribute('aria-label', `Writing system: ${scriptName}. Change`);
+    } else {
+        pill.removeAttribute('aria-haspopup');
+        pill.removeAttribute('aria-label');
+    }
 }
 
 function updateUI(cfg) {
@@ -72,8 +98,8 @@ function updateUI(cfg) {
         if (mobileTarget) mobileTarget.textContent = 'Latin';
         if (srcChevron) srcChevron.style.display = 'block';
         if (targetChevron) targetChevron.style.display = 'none';
-        if (srcPill) srcPill.classList.add('select-pill');
-        if (targetPill) targetPill.classList.remove('select-pill');
+        setPickerPill(srcPill, true, cfg.name);
+        setPickerPill(targetPill, false, cfg.name);
         if (input) input.style.fontFamily = cfg.fontFamily;
         if (output) output.style.fontFamily = 'var(--font-ui)';
     } else {
@@ -84,8 +110,8 @@ function updateUI(cfg) {
         if (mobileTarget) mobileTarget.textContent = cfg.name;
         if (srcChevron) srcChevron.style.display = 'none';
         if (targetChevron) targetChevron.style.display = 'block';
-        if (srcPill) srcPill.classList.remove('select-pill');
-        if (targetPill) targetPill.classList.add('select-pill');
+        setPickerPill(srcPill, false, cfg.name);
+        setPickerPill(targetPill, true, cfg.name);
         if (input) input.style.fontFamily = 'var(--font-ui)';
         if (output) output.style.fontFamily = cfg.fontFamily;
     }
@@ -93,17 +119,26 @@ function updateUI(cfg) {
     updateFontSize();
 }
 
+function syncSlider() {
+    if (!sizeSlider) return;
+    sizeSlider.style.setProperty('--attr-min', sizeSlider.min || 0);
+    sizeSlider.style.setProperty('--attr-max', sizeSlider.max || 100);
+    sizeSlider.style.setProperty('--control-value', sizeSlider.value);
+    sizeSlider.setAttribute('aria-valuetext', `${sizeSlider.value} pixels`);
+}
+
 function updateFontSize() {
     const size = parseInt(sizeSlider?.value || 18, 10);
     if (sizeValue) sizeValue.textContent = `${size}px`;
+    syncSlider();
 
     document.querySelectorAll('.preset-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.size === String(size));
+        btn.setAttribute('aria-pressed', String(btn.dataset.size === String(size)));
     });
 
-    const px = `${size}px`;
-    if (input) input.style.fontSize = px;
-    if (output) output.style.fontSize = px;
+    const rem = `${size / 16}rem`;
+    if (input) input.style.fontSize = rem;
+    if (output) output.style.fontSize = rem;
 }
 
 function render() {
@@ -126,28 +161,25 @@ function render() {
 }
 
 function swap() {
-    if (decoding) return;
+    if (blockedByImage('swap')) return;
     isReverse = !isReverse;
     updateUI(SCRIPTS[activeScript]);
     render();
 }
 
 function openModal() {
-    if (scriptModal) {
-        scriptModal.classList.add('open');
-        scriptModal.setAttribute('aria-hidden', 'false');
-    }
+    if (!scriptModal || scriptModal.open || blockedByImage('change script')) return;
+    scriptModal.querySelectorAll('[autofocus]').forEach(el => el.removeAttribute('autofocus'));
+    scriptModal.querySelector('.modal-opt-btn[aria-pressed="true"]')?.setAttribute('autofocus', '');
+    scriptModal.showModal();
 }
 
 function closeModal() {
-    if (scriptModal) {
-        scriptModal.classList.remove('open');
-        scriptModal.setAttribute('aria-hidden', 'true');
-    }
+    scriptModal?.close();
 }
 
 async function copyPngImage() {
-    if (decoding) return;
+    if (blockedByImage('copy PNG')) return;
     const text = input?.value;
     if (!text) return showToast('Nothing to copy');
 
@@ -207,22 +239,24 @@ function buildCharmap(cfg) {
     const chars = GLYPH_SETS[activeGlyphTab] || GLYPH_SETS.upper;
     const fragment = document.createDocumentFragment();
 
+    const kind = activeGlyphTab === 'upper' ? 'capital ' : activeGlyphTab === 'lower' ? 'lowercase ' : '';
     for (const c of chars) {
-        const cell = document.createElement('div');
+        const cell = document.createElement('button');
+        cell.type = 'button';
         cell.className = 'matrix-cell';
-        cell.title = `Insert '${c}'`;
-        cell.innerHTML = `
-            <span class="matrix-char" style="font-family: ${cfg.fontFamily}">${c}</span>
-            <span class="matrix-sub">${c}</span>
-        `;
-        cell.onclick = () => {
-            if (input) {
-                const start = input.selectionStart ?? input.value.length;
-                const end = input.selectionEnd ?? input.value.length;
-                input.setRangeText(c, start, end, 'end');
-                render();
-                input.focus();
-            }
+        const label = `Insert ${kind}${c}`;
+        cell.title = label;
+        cell.setAttribute('aria-label', label);
+        cell.dataset.char = c;
+        cell.innerHTML = `<span class="matrix-char" style="font-family: ${cfg.fontFamily}" aria-hidden="true">${c}</span>`;
+        cell.onclick = (e) => {
+            if (!input) return;
+            const start = input.selectionStart ?? input.value.length;
+            const end = input.selectionEnd ?? input.value.length;
+            input.setRangeText(c, start, end, 'end');
+            render();
+            announce(`Inserted ${c}`);
+            if (e.detail !== 0) input.focus();
         };
         fragment.appendChild(cell);
     }
@@ -233,7 +267,7 @@ document.querySelectorAll('.glyph-tab-btn').forEach(btn => {
     btn.onclick = () => {
         activeGlyphTab = btn.dataset.tab;
         document.querySelectorAll('.glyph-tab-btn').forEach(b => {
-            b.classList.toggle('active', b === btn);
+            b.setAttribute('aria-pressed', String(b === btn));
         });
         const cfg = SCRIPTS[activeScript];
         if (cfg) buildCharmap(cfg);
@@ -241,6 +275,7 @@ document.querySelectorAll('.glyph-tab-btn').forEach(btn => {
 });
 
 function showToast(msg) {
+    announce(msg);
     if (!toastEl) return;
     toastEl.textContent = msg;
     toastEl.classList.add('show');
@@ -248,8 +283,16 @@ function showToast(msg) {
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
 }
 
+function blockedByImage(action) {
+    if (!decoding) return false;
+    showToast(`Remove the image to ${action}`);
+    return true;
+}
+
 document.querySelectorAll('.script-btn').forEach(btn => {
-    btn.onclick = () => setScript(btn.dataset.script);
+    btn.onclick = () => {
+        if (!blockedByImage('change script')) setScript(btn.dataset.script);
+    };
 });
 
 document.querySelectorAll('.modal-opt-btn').forEach(btn => {
@@ -267,8 +310,16 @@ if (targetPill) targetPill.onclick = () => { if (!isReverse) openModal(); };
 const closeBtn = $('btn-close-modal');
 if (closeBtn) closeBtn.onclick = closeModal;
 
-if (scriptModal) {
-    scriptModal.onclick = (e) => { if (e.target === scriptModal) closeModal(); };
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+    document.querySelectorAll('dialog[closedby="any"]').forEach(dialog => {
+        dialog.addEventListener('click', (e) => {
+            if (e.target !== dialog) return;
+            const r = dialog.getBoundingClientRect();
+            const inside = r.top <= e.clientY && e.clientY <= r.top + r.height &&
+                           r.left <= e.clientX && e.clientX <= r.left + r.width;
+            if (!inside) dialog.close();
+        });
+    });
 }
 
 document.querySelectorAll('.preset-btn').forEach(btn => {
@@ -320,11 +371,8 @@ document.addEventListener('keydown', (e) => {
         e.preventDefault();
         copyPngImage();
     } else if (e.key === 'Escape') {
-        if (viewer?.classList.contains('open')) {
-            closeViewer();
-        } else if (scriptModal?.classList.contains('open')) {
-            closeModal();
-        } else if (decoding) {
+        if (viewer?.open || scriptModal?.open) return;
+        if (decoding) {
             exitDecodeMode();
         } else if (document.activeElement === input) {
             input.value = '';
@@ -976,6 +1024,13 @@ async function decodeImage(img, onProgress) {
     };
 }
 
+const spinnerHtml = (text) => `<span class="decode-spinner" aria-hidden="true"></span> ${text}`;
+
+function setBadgeSwitchable(badge, on) {
+    badge.classList.toggle('switchable', on);
+    badge.disabled = !on;
+}
+
 function enterDecodeMode(thumbSrc) {
     decoding = true;
     resetView();
@@ -986,10 +1041,12 @@ function enterDecodeMode(thumbSrc) {
     const conf = $('decode-confidence');
     if (thumb) thumb.src = thumbSrc;
     if (badge) {
+        setBadgeSwitchable(badge, false);
         badge.classList.add('loading');
-        badge.innerHTML = '<span class="decode-spinner"></span> Detecting...';
+        badge.innerHTML = spinnerHtml('Detecting...');
     }
     if (conf) conf.textContent = '';
+    announce('Analyzing image');
 
     const srcTitle = $('source-title');
     const tgtTitle = $('target-title');
@@ -1007,8 +1064,11 @@ function enterDecodeMode(thumbSrc) {
 function finishDecode(result) {
     const badge = $('decode-script');
     const conf = $('decode-confidence');
-    badge?.classList.remove('loading', 'switchable');
-    if (badge) badge.removeAttribute('title');
+    if (badge) {
+        badge.classList.remove('loading');
+        setBadgeSwitchable(badge, false);
+        badge.removeAttribute('title');
+    }
     output?.classList.remove('loading');
 
     if (!result) {
@@ -1018,6 +1078,7 @@ function finishDecode(result) {
             output.textContent = "Doesn't look like a supported glyph image";
             output.classList.add('placeholder');
         }
+        announce("Doesn't look like a supported glyph image");
         return;
     }
 
@@ -1025,7 +1086,7 @@ function finishDecode(result) {
     if (badge) {
         badge.textContent = name;
         if (result.canSwitch) {
-            badge.classList.add('switchable');
+            setBadgeSwitchable(badge, true);
             badge.title = 'Wrong script? Click to try the next one';
         }
     }
@@ -1039,6 +1100,7 @@ function finishDecode(result) {
         output.textContent = result.text || 'Nothing readable in this script';
         output.classList.toggle('placeholder', !result.text);
     }
+    announce(result.text ? `Decoded as ${name}` : `Nothing readable in ${name}`);
     if (result.view) showScanView(result.view);
 }
 
@@ -1046,20 +1108,20 @@ function showDecodeProgress(p) {
     const badge = $('decode-script');
     const conf = $('decode-confidence');
     if (p.step === 'init') {
-        if (badge) badge.innerHTML = `<span class="decode-spinner"></span> ${p.message}`;
+        if (badge) badge.innerHTML = spinnerHtml(p.message);
         if (output) output.textContent = p.message;
     } else if (p.step === 'locate') {
-        if (badge) badge.innerHTML = `<span class="decode-spinner"></span> Finding text...`;
+        if (badge) badge.innerHTML = spinnerHtml('Finding text...');
         if (conf) conf.textContent = p.total > 1 ? `Scan ${p.current}/${p.total}` : '';
         if (output) output.textContent = 'Finding text in the image...';
     } else if (p.step === 'detect') {
         const name = SCRIPTS[p.script]?.name || p.script;
-        if (badge) badge.innerHTML = `<span class="decode-spinner"></span> Detecting (${p.current}/${p.total})...`;
+        if (badge) badge.innerHTML = spinnerHtml(`Detecting (${p.current}/${p.total})...`);
         if (conf) conf.textContent = name;
         if (output) output.textContent = `Testing ${name}... (${p.current}/${p.total})`;
     } else if (p.step === 'lines') {
         const name = SCRIPTS[p.script]?.name || p.script;
-        if (badge) badge.innerHTML = `<span class="decode-spinner"></span> Decoding (${name})...`;
+        if (badge) badge.innerHTML = spinnerHtml(`Decoding (${name})...`);
         if (conf) conf.textContent = p.total > 1 ? `Line ${p.current}/${p.total}` : 'Reading text...';
         if (output) output.textContent = `Reading lines (${p.current}/${p.total})...`;
     }
@@ -1071,7 +1133,10 @@ function exitDecodeMode() {
     resetView();
     sourcePane?.classList.remove('decoding');
     const badge = $('decode-script');
-    badge?.classList.remove('loading', 'switchable');
+    if (badge) {
+        badge.classList.remove('loading');
+        setBadgeSwitchable(badge, false);
+    }
     output?.classList.remove('loading');
     const thumb = $('decode-thumb');
     if (thumb) thumb.src = '';
@@ -1106,7 +1171,8 @@ const scriptBadge = $('decode-script');
 if (scriptBadge) scriptBadge.onclick = async () => {
     const scan = lastScan;
     if (!scan || scan.busy || !scriptBadge.classList.contains('switchable')) return;
-    scriptBadge.classList.remove('switchable');
+    const keepFocus = document.activeElement === scriptBadge;
+    setBadgeSwitchable(scriptBadge, false);
     scriptBadge.classList.add('loading');
     output?.classList.add('placeholder', 'loading');
     try {
@@ -1117,6 +1183,7 @@ if (scriptBadge) scriptBadge.onclick = async () => {
         console.error('Script switch error:', err);
         if (scan === lastScan) finishDecode(null);
     }
+    if (keepFocus && !scriptBadge.disabled) scriptBadge.focus();
 };
 
 // scan btn / file picker
@@ -1178,12 +1245,12 @@ async function refreshView(sv = scanView) {
         const c = renderView(sv);
         const thumb = $('decode-thumb');
         if (thumb) thumb.src = thumbUrl(c);
-        document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === sv.mode));
-        $('viewer-boxes')?.classList.toggle('active', sv.boxes);
+        document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === sv.mode)));
+        $('viewer-boxes')?.setAttribute('aria-pressed', String(sv.boxes));
         viewer?.classList.toggle('lines', sv.mode === 'lines');
-        if (viewer?.classList.contains('open')) {
+        if (viewer?.open) {
             const blob = await toPng(c);
-            if (seq !== viewSeq || !viewer.classList.contains('open')) return;
+            if (seq !== viewSeq || !viewer.open) return;
             if (viewerUrl) URL.revokeObjectURL(viewerUrl);
             viewerUrl = URL.createObjectURL(blob);
             $('viewer-img').src = viewerUrl;
@@ -1193,22 +1260,28 @@ async function refreshView(sv = scanView) {
     }
 }
 
+function setZoom(on) {
+    viewer?.classList.toggle('zoom', on);
+    $('viewer-zoom')?.setAttribute('aria-pressed', String(on));
+}
+
 function openViewer() {
-    if (!scanView || !viewer) return;
-    viewer.classList.remove('zoom');
-    viewer.classList.add('open');
-    viewer.setAttribute('aria-hidden', 'false');
+    if (!scanView || !viewer || viewer.open) return;
+    setZoom(false);
     $('viewer-img').src = $('decode-thumb').src;
+    viewer.showModal();
     refreshView();
 }
 
 function closeViewer() {
-    if (!viewer) return;
-    viewer.classList.remove('open', 'zoom');
-    viewer.setAttribute('aria-hidden', 'true');
+    if (viewer?.open) viewer.close();
+}
+
+viewer?.addEventListener('close', () => {
+    setZoom(false);
     if (viewerUrl) { URL.revokeObjectURL(viewerUrl); viewerUrl = null; }
     $('viewer-img')?.removeAttribute('src');
-}
+});
 
 async function savePng() {
     const sv = scanView;
@@ -1244,12 +1317,18 @@ document.querySelectorAll('#decode-save, #viewer-save').forEach(btn => btn.oncli
 const thumbEl = $('decode-thumb');
 if (thumbEl) thumbEl.onclick = openViewer;
 
+const enlargeBtn = $('decode-enlarge');
+if (enlargeBtn) enlargeBtn.onclick = openViewer;
+
 const viewerClose = $('viewer-close');
 if (viewerClose) viewerClose.onclick = closeViewer;
 
 if (viewer) {
     viewer.onclick = (e) => { if (e.target === viewer || e.target.id === 'viewer-body') closeViewer(); };
-    $('viewer-img').onclick = () => viewer.classList.toggle('zoom');
+    const toggleZoom = () => setZoom(!viewer.classList.contains('zoom'));
+    $('viewer-img').onclick = toggleZoom;
+    const zoomBtn = $('viewer-zoom');
+    if (zoomBtn) zoomBtn.onclick = toggleZoom;
 }
 
 // drag & drop
